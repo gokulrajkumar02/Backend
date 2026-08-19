@@ -1,14 +1,10 @@
-import userRouters from "./routes/auth.js"
 import express from "express"
+import dotenv from "dotenv";
+import userRouters from "./routes/auth.js"
 
 const app = express();
 
-const PORT = 5000;
-
-
 app.use(express.json());
-
-
 
 app.use("/user",userRouters)
 
@@ -29,6 +25,6 @@ app.post("/user", (req, res) => {
 
 });
 
-app.listen(PORT, () => {
-    console.log(`Server running on http://localhost:${PORT}`);
+app.listen(5000, () => {
+    console.log(`Server running on http://localhost:5000`);
 });

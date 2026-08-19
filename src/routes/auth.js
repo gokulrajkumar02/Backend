@@ -3,7 +3,7 @@ import authUser from "../middlewares/auth.js";
 import loginUser from "../controllers/auth.js";
 const router = express.Router();
 
-router.get("/login", authUser, loginUser);
+router.post("/login", authUser, loginUser);
 
 router.get("/:id", (req, res) => {
   const id = req.params.id;
