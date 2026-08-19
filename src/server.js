@@ -1,26 +1,30 @@
-const express = require("express");
+import express from "express"
+import dotenv from "dotenv";
+import userRouters from "./routes/auth.js"
 
 const app = express();
 
-const PORT = 3000;
+app.use(express.json());
 
-app.get("/", (req, res) => {
-  res.send("Welcome to my first Node.js App 🚀");
-  console.log("Server is running on port 3000");
+app.use("/user",userRouters)
+
+app.post("/user", (req, res) => {
+
+    console.log(req.body);
+    if (req.body.age >= 25) {
+        res.json({
+            message: "User Created",
+            data: req.body
+
+        });
+    }
+    res.status(400).json({
+        message: "User not created",
+        data: req.body
+    });
+
 });
 
-app.get("/about", (req, res) => {
-  res.send("This is the About Page");
-  console.log("About page accessed");
-});
-
-app.get("/api", (req, res) => {
-  res.json({
-    message: "Hello from API",
-    success: true
-  });
-});
-
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+app.listen(5000, () => {
+    console.log(`Server running on http://localhost:5000`);
 });
