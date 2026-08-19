@@ -1,0 +1,38 @@
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - when: never
+
+stages:
+  - deploy
+
+variables:
+  DEPLOY_PATH: "/var/www/Backend"
+  RESTART_COMMAND: "sudo systemctl restart nginx"
+
+deploy_production:
+  stage: deploy
+  image: alpine:3.20
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+  before_script:
+    - apk add --no-cache openssh-client rsync sshpass
+    - test -n "$SSH_HOST"
+    - test -n "$SSH_PORT"
+    - test -n "$SSH_USER"
+    - test -n "$SSH_PASSWORD"
+    - test -n "$DEPLOY_PATH" || (echo "Set DEPLOY_PATH in .gitlab-ci.yml or as a protected GitLab variable." && exit 1)
+    - mkdir -p ~/.ssh
+    - ssh-keyscan -p "$SSH_PORT" "$SSH_HOST" >> ~/.ssh/known_hosts
+  script:
+    - export SSHPASS="$SSH_PASSWORD"
+    - >-
+      sshpass -e rsync -az
+      -e "ssh -p $SSH_PORT"
+      --exclude='.git/'
+      --exclude='.env'
+      --exclude='node_modules/'
+      ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+    - >-
+      sshpass -e ssh -p "$SSH_PORT" "$SSH_USER@$SSH_HOST"
+      "cd '$DEPLOY_PATH' && npm ci --omit=dev && if [ -n '$RESTART_COMMAND' ]; then $RESTART_COMMAND; fi"
