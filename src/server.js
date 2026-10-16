@@ -1,5 +1,4 @@
 import express from "express"
-import dotenv from "dotenv";
 import userRouters from "./routes/auth.js"
 
 const app = express();
@@ -7,7 +6,7 @@ const app = express();
 app.use(express.json());
 
 app.use("/user",userRouters)
-
+app.get("/health", (req, res) => res.status(200).send("ok"));
 app.post("/user", (req, res) => {
 
     console.log(req.body);
