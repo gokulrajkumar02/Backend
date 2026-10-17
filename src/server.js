@@ -11,7 +11,7 @@ app.post("/user", (req, res) => {
 
     console.log(req.body);
     if (req.body.age >= 25) {
-        res.json({
+        return res.json({
             message: "User Created",
             data: req.body
 
