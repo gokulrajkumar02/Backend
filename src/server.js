@@ -1,29 +1,17 @@
-import express from "express"
-import userRouters from "./routes/auth.js"
+import express from "express";
+import cors from "cors";
+import "dotenv/config";
+import todoRoutes from "./routes/todoRoutes.js";
 
 const app = express();
 
 app.use(express.json());
+app.use(cors());
 
-app.use("/user",userRouters)
-app.get("/health", (req, res) => res.status(200).send("ok"));
-app.post("/user", (req, res) => {
+app.use("/api", todoRoutes);
 
-    console.log(req.body);
-    if (req.body.age >= 25) {
-        return res.json({
-            message: "User Created",
-            data: req.body
+const PORT = process.env.PORT || 5000;
 
-        });
-    }
-    res.status(400).json({
-        message: "User not created",
-        data: req.body
-    });
-
-});
-
-app.listen(5000, () => {
-    console.log(`Server running on http://localhost:5000`);
+app.listen(PORT, () => {
+  console.log(`Server running on ${PORT}`);
 });
